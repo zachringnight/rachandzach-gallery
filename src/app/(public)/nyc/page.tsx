@@ -14,25 +14,8 @@ import { SITE_ORIGIN } from "@/lib/redirects";
 
 const { photo, shareImage } = nycFundraiser;
 
-/**
- * Crawler policy: this page stays indexable, wall or no wall.
- *
- * It was originally coupled to the supporters wall -- approving the names
- * flipped /nyc to noindex. The owner decided against that trade on
- * 2026-07-27, and the reasoning is sound: this is a FUNDRAISER with a
- * deadline, and a page nobody can find raises nothing. Search visibility is
- * the point.
- *
- * The names are instead marked `data-nosnippet` at the section (see
- * src/components/nyc/Supporters.tsx). BE CLEAR ABOUT WHAT THAT DOES: it asks
- * search engines not to show that text in result snippets. It does NOT stop
- * crawlers reading or storing it, it is honoured only by engines that choose
- * to, and it is not a privacy control. The real control is `approved` in
- * src/content/nyc.ts -- flip that to false and the section is gone.
- *
- * src/app/sitemap.ts lists /nyc unconditionally to match.
- */
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   metadataBase: new URL(SITE_ORIGIN),
   title: "Rach Runs NYC | Rach & Zach",
   description:
@@ -40,7 +23,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/nyc",
   },
-  robots: { index: true, follow: true },
   // This page's whole job is to be sent to people. A bare link preview was
   // costing it the photograph and the ask, so both are declared here.
   openGraph: {

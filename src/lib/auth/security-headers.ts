@@ -89,6 +89,7 @@ export function securityHeaders(
     Boolean(process.env.NEXT_PUBLIC_DROPBOX_APP_KEY);
   return {
     "Content-Security-Policy": contentSecurityPolicy(options),
+    "X-Robots-Tag": "noindex, nofollow, noimageindex, nosnippet",
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",

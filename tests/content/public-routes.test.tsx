@@ -4,15 +4,13 @@ import { afterEach, describe, expect, it } from "vitest";
 import HomePage, { metadata as homeMetadata } from "@/app/page";
 import NotFound from "@/app/(public)/not-found";
 import robots from "@/app/robots";
+import { securityHeaders } from "@/lib/auth/security-headers";
 import sitemap from "@/app/sitemap";
 import { FeaturePortal } from "@/components/site/FeaturePortal";
 import { legacyRedirects } from "@/lib/redirects";
 import { focalObjectPosition, storyPhotos, STORY_PHOTO_APPROVAL } from "@/content/story-photos";
 
 afterEach(cleanup);
-
-/** Routes that require the guest session and must never be advertised to crawlers. */
-const PROTECTED_ROUTES = ["/photos", "/my-weekend", "/favorites", "/add-yours", "/admin"];
 
 describe("public route titles", () => {
   it("gives the home page a Rachel and Zach Santa Barbara title", () => {
@@ -127,77 +125,14 @@ describe("protected content stays out of public HTML", () => {
   });
 });
 
-describe("robots and sitemap", () => {
-  /**
-   * Resolves a path against the robots rules the way a crawler does: the
-   * longest matching pattern wins, and Allow beats Disallow on a tie. Checked
-   * semantically rather than by asserting the literal arrays, because since
-   * the whole-site gate the rule is a blanket Disallow "/" plus two Allow
-   * lines, and an enumeration test would have to be rewritten every time a
-   * route is added -- exactly the staleness the blanket rule exists to avoid.
-   */
-  function isCrawlable(path: string): boolean {
-    const result = robots();
-    const rules = Array.isArray(result.rules) ? result.rules : [result.rules];
-    const collect = (value: string | string[] | undefined): string[] =>
-      value === undefined ? [] : Array.isArray(value) ? value : [value];
-
-    let verdict = true;
-    let bestLength = -1;
-    for (const rule of rules) {
-      for (const [patterns, allowed] of [
-        [collect(rule?.allow), true],
-        [collect(rule?.disallow), false],
-      ] as const) {
-        for (const pattern of patterns) {
-          if (!path.startsWith(pattern)) continue;
-          // Longest match wins; Allow wins a tie.
-          if (pattern.length > bestLength || (pattern.length === bestLength && allowed)) {
-            bestLength = pattern.length;
-            verdict = allowed;
-          }
-        }
-      }
-    }
-    return verdict;
-  }
-
-  it("keeps every protected route out of the index", () => {
-    for (const route of PROTECTED_ROUTES) {
-      expect(isCrawlable(route), `robots must disallow ${route}`).toBe(false);
-    }
+describe("search exclusion", () => {
+  it("lets crawlers read the exclusion header on pages and assets", () => {
+    expect(robots().rules).toEqual({ userAgent: "*", allow: "/" });
+    expect(securityHeaders()["X-Robots-Tag"]).toBe("noindex, nofollow, noimageindex, nosnippet");
   });
 
-  it("keeps the archive out of the index even though it is now reachable", () => {
-    // The password came off on 2026-08-09; robots.txt did not change with it.
-    // Unlisted and private are different properties, and only one was given
-    // up -- a wedding archive that surfaces in a search for a guest's name is
-    // a separate decision from one that opens to a shared link.
-    for (const route of ["/", "/weekend", "/playlists", "/api", "/photos"]) {
-      expect(isCrawlable(route), `robots must disallow ${route}`).toBe(false);
-    }
-  });
-
-  it("still lets crawlers reach the fundraiser and its assets", () => {
-    for (const route of ["/nyc", "/marathon", "/nyc/nyc-share.jpg"]) {
-      expect(isCrawlable(route), `robots must allow ${route}`).toBe(true);
-    }
-  });
-
-  it("lists only public routes in the sitemap", () => {
-    const entries = sitemap();
-    const paths = entries.map((entry) => new URL(entry.url).pathname);
-    // The archive home stays out: robots.txt disallows it, and listing a
-    // disallowed URL in the sitemap is two contradicting signals.
-    expect(paths).not.toContain("/");
-    expect(paths).toContain("/nyc");
-    expect(paths).not.toContain("/weekend");
-    for (const path of paths) {
-      expect(isCrawlable(path), `sitemap lists uncrawlable ${path}`).toBe(true);
-      for (const route of PROTECTED_ROUTES) {
-        expect(path === route || path.startsWith(`${route}/`)).toBe(false);
-      }
-    }
+  it("publishes no URLs in the sitemap", () => {
+    expect(sitemap()).toEqual([]);
   });
 });
 

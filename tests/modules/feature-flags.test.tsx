@@ -152,7 +152,7 @@ describe("disabled modules have no navigation entry", () => {
 });
 
 describe("disabled modules have no sitemap entry", () => {
-  it("sitemap lists only the two always-on public pages", () => {
+  it("sitemap omits disabled modules", () => {
     const entries = sitemap();
     const paths = entries.map((entry) => new URL(entry.url).pathname);
     for (const disabled of ["/playlists", "/marathon", "/anniversary", "/submissions"]) {

@@ -3,6 +3,10 @@
 Updated 2026-11-01 (EST). This is the canonical current-state record.
 Historical plans and unchecked backlog items are not automatically active work.
 
+## December 3 search exclusion
+
+The December 3 revision applies a noindex header to HTML, redirects and static assets, including photos. The fundraiser also opts out of indexing. Crawlers can read the header on shared URLs, and the sitemap advertises no pages. Guest links retain their existing behavior. See the release PR for the production readback.
+
 ## November 1 train arrival countdowns
 
 - Branch `codex/cheer-train-times`, based on deployed main `0585de06af5591997bf83c2f45a2ff57c5cf0a43`.
