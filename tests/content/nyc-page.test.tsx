@@ -191,15 +191,8 @@ describe("/nyc supporters privacy", () => {
     );
   });
 
-  /*
-   * Indexable unconditionally. The noindex-when-approved coupling was dropped
-   * on 2026-07-27: this is a fundraiser with a deadline, and a page search
-   * engines are told to skip raises nothing. Donor names are marked
-   * data-nosnippet at the section instead (a snippet hint, not a privacy
-   * control -- see the page's comment).
-   */
-  it("stays indexable so the fundraiser can be found", () => {
-    expect(nycMetadata.robots).toEqual({ index: true, follow: true });
+  it("excludes the fundraiser from search with the rest of the gallery", () => {
+    expect(nycMetadata.robots).toEqual({ index: false, follow: false });
   });
 
   it("marks the supporters section data-nosnippet", () => {

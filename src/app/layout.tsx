@@ -7,6 +7,7 @@ import { archiveFont, bodyFont, displayFont } from "@/components/brand/Wordmark"
 import "./globals.css";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
   title: "Rachel & Zach · Santa Barbara",
   description:
     "Find, favorite, download, and save the photos from Rachel and Zach's wedding weekend.",
